@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useState, useRef } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "../ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -37,9 +37,25 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-    useEffect(() => {
+  const abortControllerRef = useRef<AbortController | null>(null)
+  
+  useEffect(() => {
+    // Cancel any ongoing request when switching personas
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+    }
     setMessages([])
+    setIsLoading(false) // Reset loading state when switching personas
   }, [currentPersona])
+
+  // Cleanup effect for component unmount
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+      }
+    }
+  }, [])
 
   const handleSendMessage = async () => {
     if (!input.trim()) return
@@ -51,10 +67,12 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
       timestamp: new Date(),
     }
     
-
     setMessages((prev) => [...prev, userMessage])
     setInput("")
     setIsLoading(true)
+
+    // Create new AbortController for this request
+    abortControllerRef.current = new AbortController()
 
     try {
       const response = await fetch("/api/chat", {
@@ -65,6 +83,7 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
           persona: currentPersona,
           systemPrompt: personas[currentPersona].system_instruction,
         }),
+        signal: abortControllerRef.current.signal,
       })
 
       if (!response.ok) {
@@ -82,18 +101,22 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
       }
 
       setMessages((prev) => [...prev, aiMessage])
-    } catch {
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        content:
-          "Sorry, I need an AI integration to be set up first. Please connect an AI service like OpenAI, Groq, or Grok from Project Settings.",
-        sender: "ai",
-        persona: currentPersona,
-        timestamp: new Date(),
+    } catch (error) {
+      // Only show error if it's not an abort error
+      if (error instanceof Error && error.name !== 'AbortError') {
+        const errorMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          content:
+            "Sorry, I need an AI integration to be set up first. Please connect an AI service like OpenAI, Groq, or Grok from Project Settings.",
+          sender: "ai",
+          persona: currentPersona,
+          timestamp: new Date(),
+        }
+        setMessages((prev) => [...prev, errorMessage])
       }
-      setMessages((prev) => [...prev, errorMessage])
     } finally {
       setIsLoading(false)
+      abortControllerRef.current = null
     }
   }
 
