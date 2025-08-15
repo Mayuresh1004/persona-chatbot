@@ -5,11 +5,12 @@ import { Card } from "../ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "../ui/imput"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Send, User, Code, Laptop, Home, Users } from "lucide-react"
 import { hiteshPersona } from "@/personas/hitesh"
 import { piyushPersona } from "@/personas/piyush"
+import Image from "next/image"
 
 type DualMessage = {
   id: string
@@ -87,7 +88,7 @@ export default function DualMentorChat({ onGoBackToHome }: DualMentorChatProps) 
       }
 
       setDualMessages((prev) => [...prev, aiMessage])
-    } catch (error) {
+    } catch {
       const errorMessage: DualMessage = {
         id: (Date.now() + 1).toString(),
         content: "",
@@ -113,11 +114,23 @@ export default function DualMentorChat({ onGoBackToHome }: DualMentorChatProps) 
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="flex -space-x-2">
-              <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center border-2 border-slate-900">
-                <Code className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center border-2 border-slate-900 overflow-hidden">
+                <Image
+                  src="/hitesh.jpg"
+                  alt="Hitesh"
+                  width={36}
+                  height={36}
+                  className="rounded-full"
+                />
               </div>
-              <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center border-2 border-slate-900">
-                <Laptop className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center border-2 border-slate-900 overflow-hidden">
+                <Image
+                  src="/piyush.png"
+                  alt="Piyush"
+                  width={36}
+                  height={36}
+                  className="rounded-full"
+                />
               </div>
             </div>
             <div>
@@ -148,11 +161,23 @@ export default function DualMentorChat({ onGoBackToHome }: DualMentorChatProps) 
               {dualMessages.length === 0 && (
                 <div className="text-center text-slate-400 py-8">
                   <div className="flex justify-center -space-x-2 mb-4">
-                    <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center opacity-50">
-                      <Code className="w-6 h-6 text-white" />
+                    <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center opacity-50 overflow-hidden">
+                      <Image
+                        src="/hitesh.jpg"
+                        alt="Hitesh"
+                        width={48}
+                        height={48}
+                        className="rounded-full"
+                      />
                     </div>
-                    <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center opacity-50">
-                      <Laptop className="w-6 h-6 text-white" />
+                    <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center opacity-50 overflow-hidden">
+                      <Image
+                        src="/piyush.png"
+                        alt="Piyush"
+                        width={48}
+                        height={48}
+                        className="rounded-full"
+                      />
                     </div>
                   </div>
                   <p className="text-white">Ask both mentors anything!</p>
@@ -187,6 +212,7 @@ export default function DualMentorChat({ onGoBackToHome }: DualMentorChatProps) 
                       {/* Hitesh Response */}
                       <div className="flex items-start gap-3">
                         <Avatar className="w-8 h-8 flex-shrink-0">
+                          <AvatarImage src="/hitesh.jpg" alt="Hitesh" />
                           <AvatarFallback className="bg-orange-500 text-white">
                             <Code className="w-4 h-4" />
                           </AvatarFallback>
@@ -205,6 +231,7 @@ export default function DualMentorChat({ onGoBackToHome }: DualMentorChatProps) 
                       {/* Piyush Response */}
                       <div className="flex items-start gap-3">
                         <Avatar className="w-8 h-8 flex-shrink-0">
+                          <AvatarImage src="/piyush.png" alt="Piyush" />
                           <AvatarFallback className="bg-purple-500 text-white">
                             <Laptop className="w-4 h-4" />
                           </AvatarFallback>
@@ -229,6 +256,7 @@ export default function DualMentorChat({ onGoBackToHome }: DualMentorChatProps) 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="flex items-start gap-3">
                     <Avatar className="w-8 h-8">
+                      <AvatarImage src="/hitesh.jpg" alt="Hitesh" />
                       <AvatarFallback className="bg-orange-500 text-white">
                         <Code className="w-4 h-4" />
                       </AvatarFallback>
@@ -249,6 +277,7 @@ export default function DualMentorChat({ onGoBackToHome }: DualMentorChatProps) 
                   </div>
                   <div className="flex items-start gap-3">
                     <Avatar className="w-8 h-8">
+                      <AvatarImage src="/piyush.png" alt="Piyush" />
                       <AvatarFallback className="bg-purple-500 text-white">
                         <Laptop className="w-4 h-4" />
                       </AvatarFallback>

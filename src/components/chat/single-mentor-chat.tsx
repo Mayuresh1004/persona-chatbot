@@ -10,6 +10,7 @@ import { Send, Bot, User, Code, Laptop, Home } from "lucide-react"
 import { Input } from "../ui/imput"
 import { hiteshPersona } from "@/personas/hitesh"
 import { piyushPersona } from "@/personas/piyush"
+import Image from "next/image"
 
 type Persona = "hitesh" | "piyush"
 
@@ -81,7 +82,7 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
       }
 
       setMessages((prev) => [...prev, aiMessage])
-    } catch (error) {
+    } catch {
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         content:
@@ -97,7 +98,6 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
   }
 
   const currentPersonaData = personas[currentPersona]
-  const CurrentIcon = currentPersonaData.icon
 
   return (
     <div className="min-h-screen bg-slate-900 p-4">
@@ -105,8 +105,14 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
         {/* Header with persona toggle */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 ${currentPersonaData.color} rounded-full flex items-center justify-center`}>
-              <CurrentIcon className="w-5 h-5 text-white" />
+            <div className={`w-10 h-10 ${currentPersonaData.color} rounded-full flex items-center justify-center overflow-hidden`}>
+              <Image
+                src={currentPersonaData.image}
+                alt={currentPersonaData.name}
+                width={40}
+                height={40}
+                className="rounded-full"
+              />
             </div>
             <div>
               <h1 className="text-xl font-bold text-white">{currentPersonaData.name}</h1>
@@ -158,7 +164,15 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
             <div className="space-y-4">
               {messages.length === 0 && (
                 <div className="text-center text-slate-400 py-8">
-                  <CurrentIcon className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                  <div className="w-12 h-12 mx-auto mb-4 overflow-hidden rounded-full">
+                    <Image
+                      src={currentPersonaData.image}
+                      alt={currentPersonaData.name}
+                      width={48}
+                      height={48}
+                      className="rounded-full opacity-50"
+                    />
+                  </div>
                   <p className="text-white">Start learning with {currentPersonaData.name}!</p>
                   <p className="text-sm mt-2 text-slate-400">Ask about web development, coding, or career advice.</p>
                 </div>
@@ -170,6 +184,10 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
                   className={`flex items-start gap-3 ${message.sender === "user" ? "flex-row-reverse" : ""}`}
                 >
                   <Avatar className="w-8 h-8 flex-shrink-0">
+                    <AvatarImage 
+                      src={message.persona ? personas[message.persona].image : undefined} 
+                      alt={message.persona ? personas[message.persona].name : "AI"} 
+                    />
                     <AvatarFallback
                       className={
                         message.sender === "user"
@@ -182,7 +200,11 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
                       {message.sender === "user" ? (
                         <User className="w-4 h-4" />
                       ) : message.persona ? (
-                        React.createElement(personas[message.persona].icon, { className: "w-4 h-4" })
+                        currentPersona === "hitesh" ? (
+                          <Code className="w-4 h-4" />
+                        ) : (
+                          <Laptop className="w-4 h-4" />
+                        )
                       ) : (
                         <Bot className="w-4 h-4" />
                       )}
@@ -217,8 +239,13 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
               {isLoading && (
                 <div className="flex items-start gap-3">
                   <Avatar className="w-8 h-8">
+                    <AvatarImage src={currentPersonaData.image} alt={currentPersonaData.name} />
                     <AvatarFallback className={`${currentPersonaData.color} text-white`}>
-                      <CurrentIcon className="w-4 h-4" />
+                      {currentPersona === "hitesh" ? (
+                        <Code className="w-4 h-4" />
+                      ) : (
+                        <Laptop className="w-4 h-4" />
+                      )}
                     </AvatarFallback>
                   </Avatar>
                   <div className={`${currentPersonaData.messageColor} text-white rounded-lg p-3`}>
@@ -243,9 +270,9 @@ export default function SingleMentorChat({ currentPersona, onSelectPersona, onGo
             <div className="flex items-center gap-2">
               <Input
                 value={input}
-                onChange={(e:any) => setInput(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInput(e.target.value)}
                 placeholder="Ask about web development, coding, or career advice..."
-                onKeyPress={(e:any) => e.key === "Enter" && handleSendMessage()}
+                onKeyPress={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && handleSendMessage()}
                 className="flex-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
                 disabled={isLoading}
               />
